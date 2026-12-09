@@ -1,0 +1,210 @@
+# =============================================================================
+# Docker Stack - Registro de Mascotas
+# Archivo compatible con Docker Swarm (docker stack deploy).
+#
+# Diferencias clave frente a docker-compose.yml:
+#  - No se usa "container_name" (no permitido en Swarm).
+#  - Se usa "deploy" para replicas, politicas de reinicio, recursos y updates.
+#  - Redes overlay (frontend / backend) para comunicacion entre servicios.
+#  - MySQL fijado al nodo manager (placement) por su volumen persistente.
+#  - Variables de entorno para las colas SQS (componente FaaS).
+#
+# Despliegue:
+#   docker stack deploy -c deploy/docker-stack.yml mascotas
+# =============================================================================
+
+version: "3.8"
+
+services:
+
+  mysql:
+    image: mysql:8.4
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
+    volumes:
+      - mysql-data:/var/lib/mysql
+      - ../init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    networks:
+      - backend
+    deploy:
+      replicas: 1
+      placement:
+        constraints:
+          - node.role == manager
+      restart_policy:
+        condition: on-failure
+      resources:
+        limits:
+          memory: 1G
+
+  eureka-server:
+    image: ${REGISTRY:-registro-mascotas}/eureka-server:${TAG:-latest}
+    environment:
+      SERVER_PORT: "8761"
+      JAVA_TOOL_OPTIONS: "-Xms64m -Xmx384m"
+    networks:
+      - frontend
+      - backend
+    ports:
+      - target: 8761
+        published: 8761
+        mode: ingress
+    deploy:
+      replicas: 1
+      placement:
+        constraints:
+          - node.role == manager
+      restart_policy:
+        condition: on-failure
+      resources:
+        limits:
+          memory: 512M
+
+  gateway:
+    image: ${REGISTRY:-registro-mascotas}/gateway:${TAG:-latest}
+    environment:
+      EUREKA_CLIENT_SERVICE_URL_DEFAULTZONE: "http://eureka-server:8761/eureka/"
+      JAVA_TOOL_OPTIONS: "-Xms64m -Xmx512m"
+    networks:
+      - frontend
+    ports:
+      - target: 8080
+        published: 8080
+        mode: ingress
+    deploy:
+      replicas: 2
+      update_config:
+        parallelism: 1
+        order: start-first
+      restart_policy:
+        condition: on-failure
+      resources:
+        limits:
+          memory: 640M
+
+  usuarios:
+    image: ${REGISTRY:-registro-mascotas}/usuarios:${TAG:-latest}
+    environment:
+      SPRING_DATASOURCE_URL: "jdbc:mysql://mysql:3306/usuarios_db?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC"
+      SPRING_DATASOURCE_USERNAME: "root"
+      SPRING_DATASOURCE_PASSWORD: ${MYSQL_ROOT_PASSWORD}
+      EUREKA_CLIENT_SERVICE_URL_DEFAULTZONE: "http://eureka-server:8761/eureka/"
+      JAVA_TOOL_OPTIONS: "-Xms64m -Xmx512m"
+    networks:
+      - frontend
+      - backend
+    deploy:
+      replicas: 2
+      update_config:
+        parallelism: 1
+        order: start-first
+      restart_policy:
+        condition: on-failure
+      resources:
+        limits:
+          memory: 640M
+
+  mascotas:
+    image: ${REGISTRY:-registro-mascotas}/mascotas:${TAG:-latest}
+    environment:
+      SPRING_DATASOURCE_URL: "jdbc:mysql://mysql:3306/mascotas_db?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC"
+      SPRING_DATASOURCE_USERNAME: "root"
+      SPRING_DATASOURCE_PASSWORD: ${MYSQL_ROOT_PASSWORD}
+      EUREKA_CLIENT_SERVICE_URL_DEFAULTZONE: "http://eureka-server:8761/eureka/"
+      MASCOTAS_QUEUE_URL: ${MASCOTAS_QUEUE_URL}
+      AWS_REGION: ${AWS_REGION:-us-east-1}
+      JAVA_TOOL_OPTIONS: "-Xms64m -Xmx512m"
+    networks:
+      - frontend
+      - backend
+    deploy:
+      replicas: 2
+      update_config:
+        parallelism: 1
+        order: start-first
+      restart_policy:
+        condition: on-failure
+      resources:
+        limits:
+          memory: 640M
+
+  salud:
+    image: ${REGISTRY:-registro-mascotas}/salud:${TAG:-latest}
+    environment:
+      SPRING_DATASOURCE_URL: "jdbc:mysql://mysql:3306/salud_db?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC"
+      SPRING_DATASOURCE_USERNAME: "root"
+      SPRING_DATASOURCE_PASSWORD: ${MYSQL_ROOT_PASSWORD}
+      EUREKA_CLIENT_SERVICE_URL_DEFAULTZONE: "http://eureka-server:8761/eureka/"
+      JAVA_TOOL_OPTIONS: "-Xms64m -Xmx512m"
+    networks:
+      - frontend
+      - backend
+    deploy:
+      replicas: 2
+      update_config:
+        parallelism: 1
+        order: start-first
+      restart_policy:
+        condition: on-failure
+      resources:
+        limits:
+          memory: 640M
+
+  citas:
+    image: ${REGISTRY:-registro-mascotas}/citas:${TAG:-latest}
+    environment:
+      SPRING_DATASOURCE_URL: "jdbc:mysql://mysql:3306/citas_db?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC"
+      SPRING_DATASOURCE_USERNAME: "root"
+      SPRING_DATASOURCE_PASSWORD: ${MYSQL_ROOT_PASSWORD}
+      EUREKA_CLIENT_SERVICE_URL_DEFAULTZONE: "http://eureka-server:8761/eureka/"
+      CITAS_QUEUE_URL: ${CITAS_QUEUE_URL}
+      AWS_REGION: ${AWS_REGION:-us-east-1}
+      JAVA_TOOL_OPTIONS: "-Xms64m -Xmx512m"
+    networks:
+      - frontend
+      - backend
+    deploy:
+      replicas: 2
+      update_config:
+        parallelism: 1
+        order: start-first
+      restart_policy:
+        condition: on-failure
+      resources:
+        limits:
+          memory: 640M
+
+  recordatorios:
+    image: ${REGISTRY:-registro-mascotas}/recordatorios:${TAG:-latest}
+    environment:
+      SPRING_DATASOURCE_URL: "jdbc:mysql://mysql:3306/recordatorios_db?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC"
+      SPRING_DATASOURCE_USERNAME: "root"
+      SPRING_DATASOURCE_PASSWORD: ${MYSQL_ROOT_PASSWORD}
+      EUREKA_CLIENT_SERVICE_URL_DEFAULTZONE: "http://eureka-server:8761/eureka/"
+      RECORDATORIOS_QUEUE_URL: ${RECORDATORIOS_QUEUE_URL}
+      AWS_REGION: ${AWS_REGION:-us-east-1}
+      JAVA_TOOL_OPTIONS: "-Xms64m -Xmx512m"
+    networks:
+      - frontend
+      - backend
+    deploy:
+      replicas: 2
+      update_config:
+        parallelism: 1
+        order: start-first
+      restart_policy:
+        condition: on-failure
+      resources:
+        limits:
+          memory: 640M
+
+networks:
+  frontend:
+    driver: overlay
+    attachable: true
+  backend:
+    driver: overlay
+    attachable: true
+
+volumes:
+  mysql-data:

@@ -1828,3 +1828,80 @@ Proyecto desarrollado para Duoc UC.
 
 2026
 
+
+---
+
+# Contenedores, orquestacion y despliegue en AWS
+
+Esta seccion complementa el README con la parte de **contenedores**, **orquestacion**,
+**CI/CD** y **computacion serverless (FaaS)** desplegada en **AWS** (region `us-east-1`).
+
+## Contenedores (Docker)
+
+- Cada microservicio incluye un `Dockerfile` **multi-stage** (build con Maven + runtime JRE).
+- `docker-compose.yml` levanta el entorno local completo (MySQL + Eureka + Gateway + 5 MS).
+- `deploy/docker-stack.yml` es la version compatible con **Docker Swarm**.
+
+```bash
+# Local con Docker Compose
+docker compose up --build
+```
+
+## Orquestacion con Docker Swarm
+
+Guia completa y scripts en [`deploy/SWARM.md`](deploy/SWARM.md):
+
+- `deploy/swarm-init.sh` – inicializa el nodo manager y entrega el token de worker.
+- `deploy/swarm-join-worker.sh` – une un nodo worker al cluster.
+- `deploy/deploy-stack.sh` – (build/push opcional) + `docker stack deploy`.
+- `deploy/escalar.sh` – cambia el numero de replicas de un servicio.
+- `deploy/load-test.sh` – genera carga y muestra la distribucion de tareas entre nodos.
+
+```bash
+sudo bash deploy/swarm-init.sh
+BUILD=1 sudo -E bash deploy/deploy-stack.sh
+sudo bash deploy/escalar.sh gateway 5
+```
+
+## CI/CD (GitHub Actions)
+
+Pipeline en [`.github/workflows/ci-cd.yml`](.github/workflows/ci-cd.yml), documentado en
+[`docs/CI-CD.md`](docs/CI-CD.md). Etapas:
+
+1. `build-test` – compila y testea los 7 servicios con Maven (matrix).
+2. `build-images` – construye y publica imagenes en GHCR (tag = SHA del commit).
+3. `provision-cloud` – crea **SQS**, tabla **DynamoDB** y despliega/configura **Lambdas**.
+4. `deploy-swarm` – `docker stack deploy` por SSH al manager del cluster.
+
+## Componente FaaS (Serverless)
+
+Detalle en [`faas/README.md`](faas/README.md). Flujo basado en colas:
+
+```
+Microservicio --(evento)--> Amazon SQS --(event source mapping)--> AWS Lambda --> DynamoDB
+```
+
+- Colas: `mascotas-cola`, `citas-cola`, `recordatorios-cola`.
+- Funciones: `registro-mascota`, `registro-cita`, `registro-recordatorio`.
+- Persistencia de eventos: tabla DynamoDB `eventos-mascotas`.
+- Despliegue reproducible: `faas/deploy-faas.ps1` (o la etapa `provision-cloud` del CI/CD).
+
+## Documentacion y pruebas
+
+- Arquitectura y flujos: [`docs/ARQUITECTURA.md`](docs/ARQUITECTURA.md) (diagramas en
+  `docs/arquitectura.drawio`, `docs/arquitectura-general.svg`, `docs/flujos-cloud.svg`).
+- Coleccion Postman: [`postman/RegistroMascotas.postman_collection.json`](postman/RegistroMascotas.postman_collection.json).
+- Guion de presentacion: [`docs/GUION-PRESENTACION.md`](docs/GUION-PRESENTACION.md).
+
+## Recursos AWS utilizados
+
+- **Cuenta:** `382862961819` · **Region:** `us-east-1`.
+- **IaaS:** instancia EC2 (Docker Swarm: manager + worker).
+- **Mensajeria:** Amazon SQS (3 colas).
+- **Serverless:** AWS Lambda (3 funciones) + **DynamoDB** (`eventos-mascotas`).
+- **Observabilidad:** CloudWatch (logs y metricas de las Lambdas).
+
+> Las credenciales de AWS Academy Learner Lab son **temporales**: al iniciar una nueva
+> sesion del laboratorio deben refrescarse en `~/.aws/credentials` y en los *secrets*
+> del repositorio.
+

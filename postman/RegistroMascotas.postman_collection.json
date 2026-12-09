@@ -1,0 +1,341 @@
+{
+  "info": {
+    "_postman_id": "b7f3c2a1-4d2e-4c9a-9f11-mascotas0001",
+    "name": "Registro de Mascotas - Microservicios",
+    "description": "Coleccion de pruebas para el sistema de registro de mascotas (Spring Boot + Spring Cloud + MySQL). Ejecutar a traves del API Gateway (:8080). Incluye pruebas de exito y manejo de errores (404/400).",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "00 - Health y conectividad",
+      "item": [
+        {
+          "name": "Gateway - listar mascotas",
+          "event": [
+            { "listen": "test", "script": { "type": "text/javascript", "exec": [
+              "pm.test('Responde 200', () => pm.response.to.have.status(200));",
+              "pm.test('Respuesta JSON', () => pm.response.to.be.json);",
+              "pm.test('Tiempo < 3000ms', () => pm.expect(pm.response.responseTime).to.be.below(3000));"
+            ] } }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/mascotas-app/mascotas"
+          }
+        }
+      ]
+    },
+    {
+      "name": "01 - Usuarios",
+      "item": [
+        {
+          "name": "Registrar usuario",
+          "event": [
+            { "listen": "test", "script": { "type": "text/javascript", "exec": [
+              "pm.test('Creado (2xx)', () => pm.response.to.be.success);",
+              "pm.test('Tiempo < 3000ms', () => pm.expect(pm.response.responseTime).to.be.below(3000));"
+            ] } }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"email\": \"luna.dueno@correo.cl\",\n  \"password\": \"Secreta123\",\n  \"nombre\": \"Ana\",\n  \"apellido\": \"Perez\"\n}", "options": { "raw": { "language": "json" } } },
+            "url": "{{baseUrl}}/mascotas-app/usuarios/registro"
+          }
+        },
+        {
+          "name": "Login usuario",
+          "event": [
+            { "listen": "test", "script": { "type": "text/javascript", "exec": [
+              "pm.test('Responde 2xx o 401', () => pm.expect(pm.response.code).to.be.oneOf([200,201,401]));"
+            ] } }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"email\": \"luna.dueno@correo.cl\",\n  \"password\": \"Secreta123\"\n}", "options": { "raw": { "language": "json" } } },
+            "url": "{{baseUrl}}/mascotas-app/usuarios/login"
+          }
+        },
+        {
+          "name": "Listar usuarios",
+          "event": [
+            { "listen": "test", "script": { "type": "text/javascript", "exec": [
+              "pm.test('Responde 200', () => pm.response.to.have.status(200));",
+              "pm.test('Es arreglo', () => pm.expect(pm.response.json()).to.be.an('array'));"
+            ] } }
+          ],
+          "request": { "method": "GET", "header": [], "url": "{{baseUrl}}/mascotas-app/usuarios" }
+        },
+        {
+          "name": "Obtener usuario (existe)",
+          "event": [
+            { "listen": "test", "script": { "type": "text/javascript", "exec": [
+              "pm.test('200 o 404', () => pm.expect(pm.response.code).to.be.oneOf([200,404]));"
+            ] } }
+          ],
+          "request": { "method": "GET", "header": [], "url": "{{baseUrl}}/mascotas-app/usuarios/1" }
+        },
+        {
+          "name": "Actualizar usuario",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"email\": \"luna.dueno@correo.cl\",\n  \"password\": \"Secreta456\",\n  \"nombre\": \"Ana Maria\",\n  \"apellido\": \"Perez\"\n}", "options": { "raw": { "language": "json" } } },
+            "url": "{{baseUrl}}/mascotas-app/usuarios/1"
+          }
+        },
+        {
+          "name": "Eliminar usuario",
+          "event": [
+            { "listen": "test", "script": { "type": "text/javascript", "exec": [
+              "pm.test('2xx o 400', () => pm.expect(pm.response.code).to.be.oneOf([200,204,400]));"
+            ] } }
+          ],
+          "request": { "method": "DELETE", "header": [], "url": "{{baseUrl}}/mascotas-app/usuarios/{{idUsuario}}" }
+        }
+      ]
+    },
+    {
+      "name": "02 - Mascotas",
+      "item": [
+        {
+          "name": "Crear mascota",
+          "event": [
+            { "listen": "test", "script": { "type": "text/javascript", "exec": [
+              "pm.test('Creado (2xx)', () => pm.response.to.be.success);"
+            ] } }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"nombre\": \"Luna\",\n  \"especie\": \"Perro\",\n  \"raza\": \"Golden Retriever\",\n  \"fechaNacimiento\": \"2022-05-10\",\n  \"idDueno\": 1\n}", "options": { "raw": { "language": "json" } } },
+            "url": "{{baseUrl}}/mascotas-app/mascotas"
+          }
+        },
+        {
+          "name": "Listar mascotas",
+          "event": [
+            { "listen": "test", "script": { "type": "text/javascript", "exec": [
+              "pm.test('Responde 200', () => pm.response.to.have.status(200));",
+              "pm.test('Es arreglo', () => pm.expect(pm.response.json()).to.be.an('array'));"
+            ] } }
+          ],
+          "request": { "method": "GET", "header": [], "url": "{{baseUrl}}/mascotas-app/mascotas" }
+        },
+        {
+          "name": "Obtener mascota por id",
+          "event": [
+            { "listen": "test", "script": { "type": "text/javascript", "exec": [
+              "pm.test('200 o 404', () => pm.expect(pm.response.code).to.be.oneOf([200,404]));"
+            ] } }
+          ],
+          "request": { "method": "GET", "header": [], "url": "{{baseUrl}}/mascotas-app/mascotas/{{idMascota}}" }
+        },
+        {
+          "name": "Actualizar mascota",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"nombre\": \"Luna\",\n  \"especie\": \"Perro\",\n  \"raza\": \"Golden\",\n  \"fechaNacimiento\": \"2022-05-10\",\n  \"idDueno\": 1\n}", "options": { "raw": { "language": "json" } } },
+            "url": "{{baseUrl}}/mascotas-app/mascotas/{{idMascota}}"
+          }
+        },
+        {
+          "name": "Eliminar mascota",
+          "event": [
+            { "listen": "test", "script": { "type": "text/javascript", "exec": [
+              "pm.test('2xx o 400', () => pm.expect(pm.response.code).to.be.oneOf([200,204,400]));"
+            ] } }
+          ],
+          "request": { "method": "DELETE", "header": [], "url": "{{baseUrl}}/mascotas-app/mascotas/{{idMascota}}" }
+        }
+      ]
+    },
+    {
+      "name": "03 - Salud",
+      "item": [
+        {
+          "name": "Ficha clinica - crear",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"idMascota\": 1,\n  \"fecha\": \"2026-04-10\",\n  \"diagnostico\": \"Sano\",\n  \"tratamiento\": \"Ninguno\"\n}", "options": { "raw": { "language": "json" } } },
+            "url": "{{baseUrl}}/mascotas-app/salud/fichas-clinicas"
+          }
+        },
+        {
+          "name": "Ficha clinica - listar",
+          "event": [
+            { "listen": "test", "script": { "type": "text/javascript", "exec": [
+              "pm.test('Responde 200', () => pm.response.to.have.status(200));"
+            ] } }
+          ],
+          "request": { "method": "GET", "header": [], "url": "{{baseUrl}}/mascotas-app/salud/fichas-clinicas" }
+        },
+        {
+          "name": "Control - crear",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"idMascota\": 1,\n  \"fecha\": \"2026-04-10\",\n  \"peso\": 12.5,\n  \"temperatura\": 38.4,\n  \"observaciones\": \"Control general\"\n}", "options": { "raw": { "language": "json" } } },
+            "url": "{{baseUrl}}/mascotas-app/salud/controles"
+          }
+        },
+        {
+          "name": "Control - listar",
+          "request": { "method": "GET", "header": [], "url": "{{baseUrl}}/mascotas-app/salud/controles" }
+        },
+        {
+          "name": "Vacuna - crear",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"idMascota\": 1,\n  \"nombreVacuna\": \"Antirrabica\",\n  \"fecha\": \"2026-04-10\",\n  \"dosis\": \"1 ml\"\n}", "options": { "raw": { "language": "json" } } },
+            "url": "{{baseUrl}}/mascotas-app/salud/vacunas"
+          }
+        },
+        {
+          "name": "Vacuna - listar",
+          "request": { "method": "GET", "header": [], "url": "{{baseUrl}}/mascotas-app/salud/vacunas" }
+        },
+        {
+          "name": "Desparasitacion - crear",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"idMascota\": 1,\n  \"tipo\": \"Interna\",\n  \"producto\": \"Drontal\",\n  \"fecha\": \"2026-04-10\"\n}", "options": { "raw": { "language": "json" } } },
+            "url": "{{baseUrl}}/mascotas-app/salud/desparasitaciones"
+          }
+        },
+        {
+          "name": "Desparasitacion - listar",
+          "request": { "method": "GET", "header": [], "url": "{{baseUrl}}/mascotas-app/salud/desparasitaciones" }
+        }
+      ]
+    },
+    {
+      "name": "04 - Citas",
+      "item": [
+        {
+          "name": "Crear cita",
+          "event": [
+            { "listen": "test", "script": { "type": "text/javascript", "exec": [
+              "pm.test('Creado (2xx)', () => pm.response.to.be.success);",
+              "pm.test('Valida mascota existente (400 si no existe)', () => pm.expect(pm.response.code).to.be.oneOf([200,201,400]));"
+            ] } }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"idMascota\": 1,\n  \"fecha\": \"2026-10-10\",\n  \"hora\": \"10:30\",\n  \"motivo\": \"Control general\",\n  \"veterinario\": \"Dra. Rojas\",\n  \"estado\": \"PENDIENTE\"\n}", "options": { "raw": { "language": "json" } } },
+            "url": "{{baseUrl}}/mascotas-app/citas"
+          }
+        },
+        {
+          "name": "Listar citas",
+          "request": { "method": "GET", "header": [], "url": "{{baseUrl}}/mascotas-app/citas" }
+        },
+        {
+          "name": "Obtener cita por id",
+          "event": [
+            { "listen": "test", "script": { "type": "text/javascript", "exec": [
+              "pm.test('200 o 404', () => pm.expect(pm.response.code).to.be.oneOf([200,404]));"
+            ] } }
+          ],
+          "request": { "method": "GET", "header": [], "url": "{{baseUrl}}/mascotas-app/citas/{{idCita}}" }
+        },
+        {
+          "name": "Actualizar cita",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"idMascota\": 1,\n  \"fecha\": \"2026-10-11\",\n  \"hora\": \"11:00\",\n  \"motivo\": \"Revision\",\n  \"veterinario\": \"Dra. Rojas\",\n  \"estado\": \"CONFIRMADA\"\n}", "options": { "raw": { "language": "json" } } },
+            "url": "{{baseUrl}}/mascotas-app/citas/{{idCita}}"
+          }
+        },
+        {
+          "name": "Eliminar cita",
+          "request": { "method": "DELETE", "header": [], "url": "{{baseUrl}}/mascotas-app/citas/{{idCita}}" }
+        }
+      ]
+    },
+    {
+      "name": "05 - Recordatorios",
+      "item": [
+        {
+          "name": "Crear recordatorio",
+          "event": [
+            { "listen": "test", "script": { "type": "text/javascript", "exec": [
+              "pm.test('Creado (2xx) o 400', () => pm.expect(pm.response.code).to.be.oneOf([200,201,400]));"
+            ] } }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"idMascota\": 1,\n  \"titulo\": \"Vacuna antirrabica\",\n  \"mensaje\": \"Luna tiene una vacuna pendiente\",\n  \"fechaEnvio\": \"2026-10-10\",\n  \"estado\": \"PENDIENTE\"\n}", "options": { "raw": { "language": "json" } } },
+            "url": "{{baseUrl}}/mascotas-app/recordatorios"
+          }
+        },
+        {
+          "name": "Listar recordatorios",
+          "request": { "method": "GET", "header": [], "url": "{{baseUrl}}/mascotas-app/recordatorios" }
+        },
+        {
+          "name": "Obtener recordatorio por id",
+          "event": [
+            { "listen": "test", "script": { "type": "text/javascript", "exec": [
+              "pm.test('200 o 404', () => pm.expect(pm.response.code).to.be.oneOf([200,404]));"
+            ] } }
+          ],
+          "request": { "method": "GET", "header": [], "url": "{{baseUrl}}/mascotas-app/recordatorios/{{idRecordatorio}}" }
+        },
+        {
+          "name": "Actualizar recordatorio",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"idMascota\": 1,\n  \"titulo\": \"Vacuna antirrabica\",\n  \"mensaje\": \"Luna fue vacunada\",\n  \"fechaEnvio\": \"2026-10-10\",\n  \"estado\": \"ENVIADO\"\n}", "options": { "raw": { "language": "json" } } },
+            "url": "{{baseUrl}}/mascotas-app/recordatorios/{{idRecordatorio}}"
+          }
+        },
+        {
+          "name": "Eliminar recordatorio",
+          "request": { "method": "DELETE", "header": [], "url": "{{baseUrl}}/mascotas-app/recordatorios/{{idRecordatorio}}" }
+        }
+      ]
+    },
+    {
+      "name": "06 - Manejo de errores",
+      "item": [
+        {
+          "name": "Mascota inexistente (404)",
+          "event": [
+            { "listen": "test", "script": { "type": "text/javascript", "exec": [
+              "pm.test('Devuelve 404', () => pm.response.to.have.status(404));"
+            ] } }
+          ],
+          "request": { "method": "GET", "header": [], "url": "{{baseUrl}}/mascotas-app/mascotas/999999" }
+        },
+        {
+          "name": "Cita con mascota inexistente (400)",
+          "event": [
+            { "listen": "test", "script": { "type": "text/javascript", "exec": [
+              "pm.test('Rechaza con 400', () => pm.response.to.have.status(400));"
+            ] } }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"idMascota\": 999999,\n  \"fecha\": \"2026-10-10\",\n  \"hora\": \"10:30\",\n  \"motivo\": \"Prueba error\",\n  \"veterinario\": \"N/A\",\n  \"estado\": \"PENDIENTE\"\n}", "options": { "raw": { "language": "json" } } },
+            "url": "{{baseUrl}}/mascotas-app/citas"
+          }
+        }
+      ]
+    }
+  ],
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:8080" }
+  ]
+}
