@@ -1,4 +1,4 @@
-<mxfile host="app.diagrams.net" modified="2026-12-09T00:00:00.000Z" agent="opencode" version="24.0.0" type="device">
+﻿<mxfile host="app.diagrams.net" modified="2026-12-09T00:00:00.000Z" agent="opencode" version="24.0.0" type="device">
   <diagram id="arquitectura-general" name="1. Arquitectura general">
     <mxGraphModel dx="1200" dy="800" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1200" pageHeight="827" math="0" shadow="0">
       <root>
@@ -92,7 +92,7 @@
         </mxCell>
 
         <!-- Feign entre servicios (validaciones) -->
-        <mxCell id="f-mu" value="OpenFeign: valida dueño" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=open;dashed=1;strokeColor=#7f00ff;fontColor=#7f00ff;fontSize=9;" edge="1" parent="1" source="mascotas" target="usuarios">
+        <mxCell id="f-mu" value="OpenFeign: valida dueÃ±o" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=open;dashed=1;strokeColor=#7f00ff;fontColor=#7f00ff;fontSize=9;" edge="1" parent="1" source="mascotas" target="usuarios">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
         <mxCell id="f-sm" value="Feign: valida mascota" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=open;dashed=1;strokeColor=#7f00ff;fontColor=#7f00ff;fontSize=9;" edge="1" parent="1" source="salud" target="mascotas">
@@ -145,7 +145,6 @@
           <mxGeometry x="650" y="320" width="210" height="100" as="geometry" />
         </mxCell>
 
-        <!-- DynamoDB -->
         <mxCell id="ddb" value="Amazon DynamoDB&#10;tabla: eventos-mascotas" style="shape=cylinder3;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;size=12;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=11;" vertex="1" parent="1">
           <mxGeometry x="930" y="320" width="200" height="100" as="geometry" />
         </mxCell>
@@ -188,10 +187,11 @@
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
 
-        <mxCell id="nota" value="Flujo serverless: el microservicio publica un evento en SQS; Lambda lo consume por event source mapping y lo persiste en DynamoDB. Escalado automatico y desacoplado (patron cola + FaaS)." style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#999999;align=left;verticalAlign=top;spacingLeft=8;spacingTop=6;fontSize=10;" vertex="1" parent="1">
+        <mxCell id="nota" value="Flujo serverless: el microservicio publica un evento en SQS; Lambda lo consume por event source mapping y lo procesa (serverless). Escalado automatico y desacoplado (patron cola + FaaS)." style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#999999;align=left;verticalAlign=top;spacingLeft=8;spacingTop=6;fontSize=10;" vertex="1" parent="1">
           <mxGeometry x="70" y="610" width="1080" height="60" as="geometry" />
         </mxCell>
       </root>
     </mxGraphModel>
   </diagram>
 </mxfile>
+

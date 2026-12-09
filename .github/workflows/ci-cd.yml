@@ -35,7 +35,7 @@ env:
   REGISTRY: ghcr.io/${{ github.repository }}
   IMAGE_TAG: ${{ github.sha }}
   JAVA_VERSION: '25'
-  AWS_REGION: ${{ secrets.AWS_REGION }}
+  AWS_REGION: ${{ secrets.AWS_REGION || 'us-east-1' }}
 
 jobs:
   # ---------------------------------------------------------------------------
@@ -119,7 +119,7 @@ jobs:
           aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
           aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
           aws-session-token: ${{ secrets.AWS_SESSION_TOKEN }}
-          aws-region: ${{ secrets.AWS_REGION }}
+          aws-region: ${{ secrets.AWS_REGION || 'us-east-1' }}
       - name: Crear colas SQS
         run: |
           for q in mascotas-cola citas-cola recordatorios-cola; do
@@ -179,3 +179,4 @@ jobs:
             export REGISTRY TAG
             docker stack deploy -c deploy/docker-stack.yml mascotas --with-registry-auth
             docker stack services mascotas
+

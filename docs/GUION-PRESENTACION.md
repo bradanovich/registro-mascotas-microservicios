@@ -137,27 +137,28 @@ como el requirement pide compatibilidad con **Docker Swarm**, mantenemos un arch
 
 ---
 
-## 6:30 - 7:30 | Docker Swarm y escalabilidad (Ossmar) â€” IE16, IE17
+## 6:30 - 7:30 | Docker Swarm y escalabilidad (Ossmar) — IE16, IE17
 
-"Desplegamos en un **cluster Docker Swarm** (IE16) sobre una instancia **EC2 t2.large**.
-El nodo **manager** inicializa el cluster con `docker swarm init`; un nodo **worker** se
-une con `docker swarm join` usando el token. Los servicios se despliegan distribuidos
-desde `docker-stack.yml` con `docker stack deploy`.
+""Desplegamos en un **cluster Docker Swarm** (IE16) sobre una instancia **EC2 t2.large**.
+El nodo **manager** inicializa el cluster con `docker swarm init` (`deploy/swarm-init.sh`).
+Los servicios se despliegan desde `docker-stack-single.yml` (una sola instancia, 1 replica
+por servicio) con `docker stack deploy` (`deploy/deploy-stack-single.sh`). En modo
+single-node, el nodo manager también ejecuta las tareas (actúa como worker); si se
+agrega otro nodo, se une con `docker swarm join` (`deploy/swarm-join-worker.sh`) y
+Swarm distribuye las tareas entre nodos.
 
-Sobre **escalabilidad** (IE17): ajustamos el **numero de replicas** segÃºn la carga. Por
-ejemplo, subimos el Gateway a 5 replicas y generamos carga con una herramienta de
-benchmark; Swarm **distribuye las tareas entre los nodos y balancea** las peticiones.
-El comando es:
+Sobre **escalabilidad** (IE17): ajustamos el **numero de replicas** según la carga. Por
+ejemplo, subimos el Gateway a 3 replicas y generamos carga; Swarm crea mas tareas del
+servicio y balancea las peticiones.
 
-```bash
-docker service scale mascotas_gateway=5
-docker stack services mascotas
-```
+`ash
+sudo bash deploy/escalar.sh gateway 3
+sudo docker stack services mascotas
+`
 
-**En pantalla:** `docker node ls` (manager + worker), `docker stack services` con las
-replicas y `docker service ps` mostrando tareas en distintos nodos; luego `escalar.sh`
-y `load-test.sh`.
-
+**En pantalla:** `docker node ls` (nodo manager/Leader), `docker stack services mascotas`,
+`docker service ps mascotas_gateway` mostrando las replicas, y `load-test.sh` antes y
+despues de escalar.""
 ---
 
 ## 7:30 - 8:30 | Pipeline CI/CD (Xaviera) â€” IE13, IE14, IE15
@@ -176,7 +177,7 @@ dispara cuatro etapas:
 Todo queda versionado y reproducible."
 
 **En pantalla:** GitHub â†’ Actions, run en verde con los 4 jobs; y en AWS las colas/la
-tabla/Las Lambdas creadas.
+las colas SQS y Lambdas creadas.
 
 ---
 
@@ -237,4 +238,6 @@ criterios de la evaluacion. Muchas gracias."
 - **Que pasa si cae un servicio:** OpenFeign + Resilience4j (Circuit Breaker) evita que una
   caida se propague; el Gateway y el balanceo de Eureka redirigen a instancias disponibles.
 - **Como se maneja la entrega en FaaS:** SQS entrega mensajes a la Lambda (at-least-once); la funcion debe ser idempotente en escenarios reales.
+
+
 
