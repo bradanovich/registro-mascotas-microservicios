@@ -1,4 +1,4 @@
-# Arquitectura del sistema - Registro de Mascotas
+﻿# Arquitectura del sistema - Registro de Mascotas
 
 Diagramas de arquitectura y de flujos de comunicacion del sistema de microservicios.
 La version editable esta en [`arquitectura.drawio`](./arquitectura.drawio) (abrir con
@@ -44,8 +44,7 @@ flowchart LR
     end
     MS -->|AWS SDK SQS SendMessage HTTPS| Q[[Amazon SQS]]
     Q -->|Event source mapping poll| L[AWS Lambda FaaS]
-    L -->|PutItem| D[(Amazon DynamoDB eventos-mascotas)]
-    L -.->|logs| CW[CloudWatch]
+        L -.->|logs| CW[CloudWatch]
 
     GHA[GitHub Actions CI/CD] -.->|pull/push imagenes| ECR[Amazon ECR]
     GHA -.->|docker stack deploy SSH| EC2
@@ -62,7 +61,7 @@ flowchart LR
 | Comunicacion MS | OpenFeign + Resilience4j | Validaciones REST y circuit breaker |
 | Mensajeria | Amazon SQS | Colas `mascotas-cola`, `citas-cola`, `recordatorios-cola` |
 | Serverless (FaaS) | AWS Lambda (Python 3.15) | Consume colas y persiste eventos |
-| NoSQL | Amazon DynamoDB | Tabla `eventos-mascotas` (trazabilidad de eventos) |
+| Mensajeria | Amazon SQS | Colas de eventos para el componente FaaS |
 | Observabilidad | Amazon CloudWatch | Logs y metricas |
 | Contenedores | Docker + Docker Swarm | Orquestacion, replicas y balanceo |
 | CI/CD | GitHub Actions | Build, test, imagenes y despliegue |
@@ -70,4 +69,6 @@ flowchart LR
 ## Paginas del archivo `.drawio`
 
 1. **Arquitectura general**: microservicios, gateway, Eureka, MySQL y comunicacion Feign.
-2. **Flujos y tecnologias cloud**: EC2/Swarm, SQS, Lambda, DynamoDB, CloudWatch, ECR y GitHub Actions.
+2. **Flujos y tecnologias cloud**: EC2/Swarm, SQS, Lambda, CloudWatch, ECR y GitHub Actions.
+
+

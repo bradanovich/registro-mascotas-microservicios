@@ -1,12 +1,12 @@
-\# Registro de Mascotas - Arquitectura de Microservicios
+﻿\# Registro de Mascotas - Arquitectura de Microservicios
 
 
 
-Proyecto académico desarrollado en Duoc UC utilizando una arquitectura de microservicios con Spring Boot y Spring Cloud.
+Proyecto acadÃ©mico desarrollado en Duoc UC utilizando una arquitectura de microservicios con Spring Boot y Spring Cloud.
 
 
 
-El sistema permite registrar usuarios y mascotas, administrar información de salud, gestionar citas veterinarias y crear recordatorios asociados a las mascotas.
+El sistema permite registrar usuarios y mascotas, administrar informaciÃ³n de salud, gestionar citas veterinarias y crear recordatorios asociados a las mascotas.
 
 
 
@@ -20,7 +20,7 @@ El sistema permite registrar usuarios y mascotas, administrar información de sa
 
 \- Xaviera Bradanovich
 
-\- Krishna Aránguiz
+\- Krishna ArÃ¡nguiz
 
 \- Ossmar Herrera
 
@@ -34,11 +34,11 @@ El sistema permite registrar usuarios y mascotas, administrar información de sa
 
 
 
-El proyecto está compuesto por cinco microservicios de negocio y dos servicios de infraestructura.
+El proyecto estÃ¡ compuesto por cinco microservicios de negocio y dos servicios de infraestructura.
 
 
 
-| Servicio | Puerto | Descripción |
+| Servicio | Puerto | DescripciÃ³n |
 
 |---|---:|---|
 
@@ -46,15 +46,15 @@ El proyecto está compuesto por cinco microservicios de negocio y dos servicios 
 
 | API Gateway | 8080 | Punto de entrada al sistema |
 
-| Usuarios MS | 8081 | Gestión de usuarios |
+| Usuarios MS | 8081 | GestiÃ³n de usuarios |
 
-| Mascotas MS | 8082 | Gestión de mascotas |
+| Mascotas MS | 8082 | GestiÃ³n de mascotas |
 
-| Salud MS | 8083 | Fichas clínicas, controles, vacunas y desparasitaciones |
+| Salud MS | 8083 | Fichas clÃ­nicas, controles, vacunas y desparasitaciones |
 
-| Citas MS | 8084 | Gestión de citas veterinarias |
+| Citas MS | 8084 | GestiÃ³n de citas veterinarias |
 
-| Recordatorios MS | 8085 | Gestión de recordatorios |
+| Recordatorios MS | 8085 | GestiÃ³n de recordatorios |
 
 
 
@@ -126,7 +126,7 @@ Esto permite que el cliente utilice el puerto `8080` como punto de entrada sin t
 
 
 
-\## Tecnologías utilizadas
+\## TecnologÃ­as utilizadas
 
 
 
@@ -178,23 +178,23 @@ Esto permite que el cliente utilice el puerto `8080` como punto de entrada sin t
 
 registro-mascotas-microservicios/
 
-│
+â”‚
 
-├── eureka-server/
+â”œâ”€â”€ eureka-server/
 
-├── gateway/
+â”œâ”€â”€ gateway/
 
-├── usuarios/
+â”œâ”€â”€ usuarios/
 
-├── mascotas/
+â”œâ”€â”€ mascotas/
 
-├── salud/
+â”œâ”€â”€ salud/
 
-├── citas/
+â”œâ”€â”€ citas/
 
-├── recordatorios/
+â”œâ”€â”€ recordatorios/
 
-└── README.md
+â””â”€â”€ README.md
 
 ```
 
@@ -228,11 +228,11 @@ Antes de ejecutar el proyecto se necesita:
 
 
 
-Para el desarrollo local se utilizó MySQL mediante XAMPP.
+Para el desarrollo local se utilizÃ³ MySQL mediante XAMPP.
 
 
 
-Configuración utilizada:
+ConfiguraciÃ³n utilizada:
 
 
 
@@ -244,7 +244,7 @@ Puerto MySQL: 3306
 
 Usuario: root
 
-Contraseña: vacía
+ContraseÃ±a: vacÃ­a
 
 ```
 
@@ -314,7 +314,7 @@ No es necesario crear manualmente las tablas.
 
 
 
-Hibernate las genera automáticamente gracias a la configuración:
+Hibernate las genera automÃ¡ticamente gracias a la configuraciÃ³n:
 
 
 
@@ -336,7 +336,7 @@ spring:
 
 
 
-\# Ejecución del sistema
+\# EjecuciÃ³n del sistema
 
 
 
@@ -358,7 +358,7 @@ cd eureka-server
 
 
 
-Eureka estará disponible en:
+Eureka estarÃ¡ disponible en:
 
 
 
@@ -578,7 +578,7 @@ http://localhost:8761
 
 
 
-Los servicios deberían aparecer registrados con estado:
+Los servicios deberÃ­an aparecer registrados con estado:
 
 
 
@@ -744,7 +744,7 @@ Este microservicio permite:
 
 \- Registrar usuarios.
 
-\- Iniciar sesión.
+\- Iniciar sesiÃ³n.
 
 \- Consultar usuarios.
 
@@ -806,7 +806,7 @@ DELETE /mascotas-app/mascotas/{id}
 
 
 
-Mascotas MS utiliza OpenFeign para validar que el dueño exista en Usuarios MS.
+Mascotas MS utiliza OpenFeign para validar que el dueÃ±o exista en Usuarios MS.
 
 
 
@@ -822,11 +822,11 @@ private Integer idDueno;
 
 
 
-No se utiliza una relación JPA entre Usuario y Mascota debido a que ambas entidades pertenecen a microservicios y bases de datos diferentes.
+No se utiliza una relaciÃ³n JPA entre Usuario y Mascota debido a que ambas entidades pertenecen a microservicios y bases de datos diferentes.
 
 
 
-La relación se valida mediante comunicación REST.
+La relaciÃ³n se valida mediante comunicaciÃ³n REST.
 
 
 
@@ -924,7 +924,7 @@ GET  /mascotas-app/salud/desparasitaciones
 
 
 
-Salud MS utiliza OpenFeign para comprobar que una mascota exista en Mascotas MS antes de guardar información relacionada con ella.
+Salud MS utiliza OpenFeign para comprobar que una mascota exista en Mascotas MS antes de guardar informaciÃ³n relacionada con ella.
 
 
 
@@ -966,7 +966,7 @@ Mascotas MS
 
 
 
-Dentro de Salud MS se implementó una relación JPA entre:
+Dentro de Salud MS se implementÃ³ una relaciÃ³n JPA entre:
 
 
 
@@ -1016,19 +1016,19 @@ private FichaClinica fichaClinica;
 
 
 
-Esto permite representar una relación real dentro de la base de datos de Salud.
+Esto permite representar una relaciÃ³n real dentro de la base de datos de Salud.
 
 
 
-Una ficha clínica puede estar relacionada con varios controles.
+Una ficha clÃ­nica puede estar relacionada con varios controles.
 
 
 
-La relación es posible porque ambas entidades pertenecen al mismo microservicio y utilizan la misma base de datos.
+La relaciÃ³n es posible porque ambas entidades pertenecen al mismo microservicio y utilizan la misma base de datos.
 
 
 
-En cambio, la mascota pertenece a Mascotas MS, por lo que Salud únicamente almacena:
+En cambio, la mascota pertenece a Mascotas MS, por lo que Salud Ãºnicamente almacena:
 
 
 
@@ -1052,15 +1052,15 @@ La existencia de esa mascota se valida mediante Feign.
 
 
 
-Salud MS utiliza Circuit Breaker para la comunicación con Mascotas MS.
+Salud MS utiliza Circuit Breaker para la comunicaciÃ³n con Mascotas MS.
 
 
 
-La implementación utiliza Resilience4j mediante Spring Cloud Circuit Breaker.
+La implementaciÃ³n utiliza Resilience4j mediante Spring Cloud Circuit Breaker.
 
 
 
-Su objetivo es evitar que una caída de Mascotas MS provoque la caída completa de Salud MS.
+Su objetivo es evitar que una caÃ­da de Mascotas MS provoque la caÃ­da completa de Salud MS.
 
 
 
@@ -1088,7 +1088,7 @@ Respuesta correcta
 
 
 
-\### Cuando Mascotas MS no está disponible
+\### Cuando Mascotas MS no estÃ¡ disponible
 
 
 
@@ -1124,11 +1124,11 @@ No fue posible validar la mascota en Mascotas MS.
 
 
 
-Durante las pruebas se comprobó que Salud MS continuaba funcionando cuando Mascotas MS se encontraba detenido.
+Durante las pruebas se comprobÃ³ que Salud MS continuaba funcionando cuando Mascotas MS se encontraba detenido.
 
 
 
-También se comprobó que, una vez iniciado nuevamente Mascotas MS, Salud recuperaba la comunicación.
+TambiÃ©n se comprobÃ³ que, una vez iniciado nuevamente Mascotas MS, Salud recuperaba la comunicaciÃ³n.
 
 
 
@@ -1310,7 +1310,7 @@ Antes de crear o actualizar un recordatorio se valida que la mascota exista en M
 
 
 
-El campo `estado` permite representar la situación actual del recordatorio.
+El campo `estado` permite representar la situaciÃ³n actual del recordatorio.
 
 
 
@@ -1376,11 +1376,11 @@ Estas validaciones permiten evitar el ingreso de datos incorrectos antes de alma
 
 
 
-\# Códigos HTTP utilizados
+\# CÃ³digos HTTP utilizados
 
 
 
-La API utiliza códigos HTTP según el resultado de cada operación.
+La API utiliza cÃ³digos HTTP segÃºn el resultado de cada operaciÃ³n.
 
 
 
@@ -1392,7 +1392,7 @@ La API utiliza códigos HTTP según el resultado de cada operación.
 
 
 
-Operación realizada correctamente.
+OperaciÃ³n realizada correctamente.
 
 
 
@@ -1428,7 +1428,7 @@ Registro eliminado correctamente.
 
 
 
-Solicitud incorrecta o validación fallida.
+Solicitud incorrecta o validaciÃ³n fallida.
 
 
 
@@ -1550,7 +1550,7 @@ Desde la carpeta de un microservicio:
 
 
 
-Si la compilación es correcta debería aparecer:
+Si la compilaciÃ³n es correcta deberÃ­a aparecer:
 
 
 
@@ -1626,7 +1626,7 @@ java -jar target\\mascotas-0.0.1-SNAPSHOT.jar
 
 
 
-Cada uno de los servicios fue probado también mediante su JAR ejecutable.
+Cada uno de los servicios fue probado tambiÃ©n mediante su JAR ejecutable.
 
 
 
@@ -1638,7 +1638,7 @@ Cada uno de los servicios fue probado también mediante su JAR ejecutable.
 
 
 
-Los microservicios poseen configuración de Swagger/OpenAPI para visualizar y documentar los endpoints REST.
+Los microservicios poseen configuraciÃ³n de Swagger/OpenAPI para visualizar y documentar los endpoints REST.
 
 
 
@@ -1714,7 +1714,7 @@ develop
 
 
 
-Cuando todas las funcionalidades estén integradas y verificadas, se realiza la integración final:
+Cuando todas las funcionalidades estÃ©n integradas y verificadas, se realiza la integraciÃ³n final:
 
 
 
@@ -1804,9 +1804,9 @@ El proyecto cuenta con:
 
 \- Swagger / OpenAPI.
 
-\- Compilación con Maven.
+\- CompilaciÃ³n con Maven.
 
-\- Generación de JAR ejecutable.
+\- GeneraciÃ³n de JAR ejecutable.
 
 \- Pruebas con Postman.
 
@@ -1818,7 +1818,7 @@ El proyecto cuenta con:
 
 
 
-\## Proyecto académico
+\## Proyecto acadÃ©mico
 
 
 
@@ -1827,7 +1827,6 @@ Proyecto desarrollado para Duoc UC.
 
 
 2026
-
 
 ---
 
@@ -1851,11 +1850,11 @@ docker compose up --build
 
 Guia completa y scripts en [`deploy/SWARM.md`](deploy/SWARM.md):
 
-- `deploy/swarm-init.sh` – inicializa el nodo manager y entrega el token de worker.
-- `deploy/swarm-join-worker.sh` – une un nodo worker al cluster.
-- `deploy/deploy-stack.sh` – (build/push opcional) + `docker stack deploy`.
-- `deploy/escalar.sh` – cambia el numero de replicas de un servicio.
-- `deploy/load-test.sh` – genera carga y muestra la distribucion de tareas entre nodos.
+- `deploy/swarm-init.sh` â€“ inicializa el nodo manager y entrega el token de worker.
+- `deploy/swarm-join-worker.sh` â€“ une un nodo worker al cluster.
+- `deploy/deploy-stack.sh` â€“ (build/push opcional) + `docker stack deploy`.
+- `deploy/escalar.sh` â€“ cambia el numero de replicas de un servicio.
+- `deploy/load-test.sh` â€“ genera carga y muestra la distribucion de tareas entre nodos.
 
 ```bash
 sudo bash deploy/swarm-init.sh
@@ -1868,22 +1867,21 @@ sudo bash deploy/escalar.sh gateway 5
 Pipeline en [`.github/workflows/ci-cd.yml`](.github/workflows/ci-cd.yml), documentado en
 [`docs/CI-CD.md`](docs/CI-CD.md). Etapas:
 
-1. `build-test` – compila y testea los 7 servicios con Maven (matrix).
-2. `build-images` – construye y publica imagenes en GHCR (tag = SHA del commit).
-3. `provision-cloud` – crea **SQS**, tabla **DynamoDB** y despliega/configura **Lambdas**.
-4. `deploy-swarm` – `docker stack deploy` por SSH al manager del cluster.
+1. `build-test` â€“ compila y testea los 7 servicios con Maven (matrix).
+2. `build-images` â€“ construye y publica imagenes en GHCR (tag = SHA del commit).
+3. `provision-cloud` - crea colas **SQS** y despliega/configura **Lambdas**.
+4. `deploy-swarm` â€“ `docker stack deploy` por SSH al manager del cluster.
 
 ## Componente FaaS (Serverless)
 
 Detalle en [`faas/README.md`](faas/README.md). Flujo basado en colas:
 
 ```
-Microservicio --(evento)--> Amazon SQS --(event source mapping)--> AWS Lambda --> DynamoDB
+Microservicio --(evento)--> Amazon SQS --(event source mapping)--> AWS Lambda (procesa evento)
 ```
 
 - Colas: `mascotas-cola`, `citas-cola`, `recordatorios-cola`.
 - Funciones: `registro-mascota`, `registro-cita`, `registro-recordatorio`.
-- Persistencia de eventos: tabla DynamoDB `eventos-mascotas`.
 - Despliegue reproducible: `faas/deploy-faas.ps1` (o la etapa `provision-cloud` del CI/CD).
 
 ## Documentacion y pruebas
@@ -1895,13 +1893,15 @@ Microservicio --(evento)--> Amazon SQS --(event source mapping)--> AWS Lambda --
 
 ## Recursos AWS utilizados
 
-- **Cuenta:** `382862961819` · **Region:** `us-east-1`.
+- **Cuenta:** `382862961819` Â· **Region:** `us-east-1`.
 - **IaaS:** instancia EC2 (Docker Swarm: manager + worker).
 - **Mensajeria:** Amazon SQS (3 colas).
-- **Serverless:** AWS Lambda (3 funciones) + **DynamoDB** (`eventos-mascotas`).
+- **Serverless:** AWS Lambda (3 funciones) disparadas por SQS.
 - **Observabilidad:** CloudWatch (logs y metricas de las Lambdas).
 
 > Las credenciales de AWS Academy Learner Lab son **temporales**: al iniciar una nueva
 > sesion del laboratorio deben refrescarse en `~/.aws/credentials` y en los *secrets*
 > del repositorio.
+
+
 
